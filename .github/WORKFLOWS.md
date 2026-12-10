@@ -18,7 +18,7 @@ This guide explains the automated release process for AppsFlyerRPC using GitHub 
 AppsFlyerRPC uses **two automated workflows** to streamline the release process:
 
 1. **`prepare-release.yml`** - Automates version updates and creates a release PR
-2. **`publish-release.yml`** - Publishes the release to GitHub and CocoaPods
+2. **`publish-release.yml`** - Publishes the release to GitHub and notifies Slack (#mobile_releases)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -43,7 +43,7 @@ AppsFlyerRPC uses **two automated workflows** to streamline the release process:
 │  • Creates ZIP artifacts                                     │
 │  • Creates GitHub Release                                    │
 │  • Uploads XCFrameworks                                      │
-│  • Publishes to CocoaPods (optional)                         │
+│  • Notifies Slack #mobile_releases                           │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -91,7 +91,7 @@ releases/[major].x.x/[major].[minor].x/[major].[minor].[patch][_suffix]
   - `AppsFlyerRPC-strict.xcframework.zip`
 - ✅ Creates GitHub Release with installation instructions
 - ✅ Uploads all three XCFramework ZIPs
-- ✅ Publishes to CocoaPods (if `COCOAPODS_TRUNK_TOKEN` is set)
+- ✅ Posts the release to Slack `#mobile_releases` (requires the `SLACK_WEBHOOK_URL` secret; the workflow fails if it's missing or Slack rejects the request)
 
 ---
 
@@ -186,13 +186,13 @@ The workflow will:
 1. Create ZIP files for both XCFrameworks
 2. Create GitHub Release `1.0.0`
 3. Upload both ZIP files
-4. Publish to CocoaPods (if token available)
+4. Notify Slack `#mobile_releases`
 
 #### Step 5: Verify Release
 
 Check that the release is live:
 - **GitHub**: https://github.com/AppsFlyerSDK/appsflyer-apple-rpc/releases/tag/1.0.0
-- **CocoaPods**: https://cocoapods.org/pods/AppsFlyerRPC (may take a few minutes)
+- **Slack**: release message in `#mobile_releases`
 
 ---
 
@@ -335,21 +335,17 @@ git push origin :refs/tags/1.0.0
 # Or manually trigger from Actions tab
 ```
 
-### Issue: CocoaPods publish fails
+### Issue: Slack notification fails
 
-**Symptoms**: Release succeeds but CocoaPods step fails
+**Symptoms**: GitHub release is created but the "Notify Slack" step fails
 
 **Solutions**:
 
-1. **Missing token**: Set `COCOAPODS_TRUNK_TOKEN` secret
+1. **Missing webhook**: Set the `SLACK_WEBHOOK_URL` secret
    - Go to: Settings > Secrets and variables > Actions
-   - Add secret: `COCOAPODS_TRUNK_TOKEN`
+   - Add secret: `SLACK_WEBHOOK_URL` (incoming webhook for `#mobile_releases`)
 
-2. **Manual publish**:
-   ```bash
-   # If automated publish fails, publish manually
-   pod trunk push AppsFlyerRPC.podspec --allow-warnings
-   ```
+2. **HTTP error from Slack**: Check the step log for the status code and response body. Re-run the failed job once the webhook is fixed.
 
 ### Issue: Checksum mismatch in Package.swift
 
@@ -404,7 +400,7 @@ Step 1: PREPARE     →     Step 2: PUBLISH
 Automation does:         Automation does:
 • Update versions        • Create release
 • Create tag             • Upload files
-• Open PR                • Publish to CocoaPods
+• Open PR                • Notify Slack
 ```
 
 ### 🔄 Real-World Example
@@ -437,7 +433,7 @@ git push origin releases/1.x.x/1.0.x/1.0.0
 - ✅ Creates ZIP files
 - ✅ Creates GitHub release
 - ✅ Uploads static & dynamic XCFrameworks
-- ✅ Publishes to CocoaPods
+- ✅ Notifies Slack #mobile_releases
 
 ### 🎬 Visual Timeline
 
@@ -461,7 +457,7 @@ Time    You                    Automation
                                
 09:17                          ✅ ZIPs created
                                ✅ Release published
-                               ✅ CocoaPods updated
+                               ✅ Slack notified    
                                
 09:20                          🎉 RELEASE LIVE!
 ```
@@ -533,7 +529,7 @@ git push origin releases/1.x.x/1.0.x/1.0.0
 | Workflow running? | https://github.com/AppsFlyerSDK/appsflyer-apple-rpc/actions |
 | PR created? | https://github.com/AppsFlyerSDK/appsflyer-apple-rpc/pulls |
 | Release published? | https://github.com/AppsFlyerSDK/appsflyer-apple-rpc/releases |
-| CocoaPods updated? | https://cocoapods.org/pods/AppsFlyerRPC |
+| Slack notified? | `#mobile_releases` |
 
 ### 🆘 Something Wrong?
 
@@ -570,9 +566,6 @@ gh release create 1.0.0 \
   --notes "Release 1.0.0" \
   AppsFlyerRPC-static.xcframework.zip \
   AppsFlyerRPC-dynamic.xcframework.zip
-
-# 5. CocoaPods
-pod trunk push AppsFlyerRPC.podspec --allow-warnings
 ```
 
 ---
