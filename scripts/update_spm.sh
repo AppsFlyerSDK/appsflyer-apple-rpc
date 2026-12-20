@@ -2,15 +2,19 @@
 set -euo pipefail
 
 # Usage: ./scripts/update_spm.sh <version>
-# Updates the url+checksum pair for each binaryTarget (static, strict) independently,
-# matched by that variant's zip filename so the two targets' checksums never cross-contaminate.
+# Updates the url+checksum pair for each binaryTarget (static, dynamic, strict) independently,
+# matched by that variant's zip filename so the targets' checksums never cross-contaminate.
 VERSION="$1"
 PACKAGE_FILE="Package.swift"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib_reproducible_zip.sh
 source "${SCRIPT_DIR}/lib_reproducible_zip.sh"
 
-for VARIANT_DIR_NAME in "static:AppsFlyerRPC.xcframework" "strict:Strict/AppsFlyerRPC.xcframework"; do
+for VARIANT_DIR_NAME in \
+  "static:AppsFlyerRPC.xcframework" \
+  "dynamic:Dynamic/AppsFlyerRPC.xcframework" \
+  "strict:Strict/AppsFlyerRPC.xcframework"
+do
   VARIANT="${VARIANT_DIR_NAME%%:*}"
   XCFRAMEWORK_DIR="${VARIANT_DIR_NAME#*:}"
   ZIP_FILE="AppsFlyerRPC-${VARIANT}.xcframework.zip"
