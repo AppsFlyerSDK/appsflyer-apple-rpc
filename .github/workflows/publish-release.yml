@@ -89,7 +89,7 @@ jobs:
           \`\`\`swift
           .package(url: "https://github.com/AppsFlyerSDK/appsflyer-apple-rpc.git", from: "${VERSION}")
           \`\`\`
-          Pick the \`AppsFlyerRPC\` product for the standard build, or \`AppsFlyerRPCStrict\` for the no-IDFA/AdSupport variant.
+          Pick \`AppsFlyerRPC\` (static), \`AppsFlyerRPC-Dynamic\` (dynamic frameworks / RN SPM), or \`AppsFlyerRPCStrict\` (no IDFA/AdSupport). Import module is \`AppsFlyerRPC\` for all products.
 
           ### Carthage Static
           \`\`\`
@@ -150,8 +150,8 @@ jobs:
             --arg prefix "" \
             --arg github_release_url "${BASE}/releases/tag/${VERSION}" \
             --arg spm_static "${BASE}.git" \
-            --arg spm_dynamic "n/a" \
-            --arg spm_products "AppsFlyerRPC, AppsFlyerRPCStrict" \
+            --arg spm_dynamic "${BASE}.git" \
+            --arg spm_products "AppsFlyerRPC, AppsFlyerRPC-Dynamic, AppsFlyerRPCStrict" \
             --arg carthage_static "${CARTHAGE_BASE}/AppsFlyerRPC-static.json" \
             --arg carthage_dynamic "${CARTHAGE_BASE}/AppsFlyerRPC-dynamic.json" \
             --arg carthage_strict "${CARTHAGE_BASE}/AppsFlyerRPC-strict.json" \
